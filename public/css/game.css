@@ -1,0 +1,883 @@
+:root{
+    --paper:#ede3cf; --paper2:#e1d2b3; --ink:#2c1c0f; --sep:#a98255;
+    --leather:#5a3c25; --bronze:#b67a3e; --accent:#8c5b2e; --cloth:#6d4b2e;
+}
+
+html,body {
+    height:100%;
+    margin:0;
+    padding:0;
+}
+
+body {
+    font-family: ui-serif, Georgia, serif;
+    background-color: #1f140c;
+    color: var(--paper);
+    position: relative;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-image: var(--bg-image, none);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(20px) brightness(0.4);
+    transform: scale(1.1);
+    z-index: -1;
+}
+
+#locImg {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    z-index: 0;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+}
+
+#inventory {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 100;
+}
+
+#chat-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+    transition: opacity 0.3s ease;
+}
+
+#chat-toggle.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#dice-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 200;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+#dice-box.visible {
+    opacity: 1;
+}
+
+.chat-collapse-btn {
+    position: absolute;
+    top: 50%;
+    left: -15px;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 60px;
+    background: linear-gradient(90deg, #e4d5b6 0%, #f0e6d4 100%);
+    border: 3px solid var(--sep);
+    border-right: none;
+    border-radius: 12px 0 0 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    transition: all 0.3s ease;
+    box-shadow: -4px 0 15px rgba(0, 0, 0, 0.3);
+}
+
+.chat-collapse-btn:hover {
+    background: linear-gradient(90deg, #d4c5a6 0%, #e4d5b6 100%);
+    left: -18px;
+}
+
+.chat-collapse-btn::after {
+    content: '▶';
+    font-size: 20px;
+    color: var(--ink);
+}
+
+.chat-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 450px;
+    height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(rgba(240, 230, 212, 0.85), rgba(228, 213, 182, 0.85));
+    border: 3px solid var(--sep);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    z-index: 90;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.chat-container.collapsed {
+    transform: translateX(500px);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.chat-messages::-webkit-scrollbar {
+    width: 12px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+    background: linear-gradient(90deg,
+    rgba(139, 69, 19, 0.3) 0%,
+    rgba(160, 82, 45, 0.2) 50%,
+    rgba(139, 69, 19, 0.3) 100%);
+    border-radius: 8px;
+    border: 1px solid #8B4513;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg,
+    #5D4037 0%,
+    #8B4513 30%,
+    #A0522D 70%,
+    #D2691E 100%);
+    border-radius: 8px;
+    border: 2px solid #3E2723;
+}
+
+.chat-message {
+    padding: 10px 12px;
+    border-radius: 8px;
+    max-width: 85%;
+    word-wrap: break-word;
+}
+
+.chat-message.user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #8B4513 0%, #A0522D 100%);
+    border: 2px solid #5D4037;
+    color: var(--paper);
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+.chat-message.assistant {
+    align-self: flex-start;
+    background: linear-gradient(135deg, #f0e6d4 0%, #e4d5b6 100%);
+    border: 2px solid var(--sep);
+    color: var(--ink);
+}
+
+.chat-input-form {
+    padding: 15px;
+    background: linear-gradient(#e4d5b6, #d4c5a6);
+    border-top: 2px solid var(--sep);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#action {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid var(--sep);
+    border-radius: 8px;
+    resize: vertical;
+    min-height: 60px;
+    max-height: 150px;
+    box-sizing: border-box;
+    outline: none;
+    font-family: ui-serif, Georgia, serif;
+    font-size: 14px;
+    background: #fcf7e9;
+    color: var(--ink);
+}
+
+#action:focus {
+    border-color: #8B4513;
+    box-shadow: 0 0 8px rgba(139, 69, 19, 0.3);
+}
+
+#send-action {
+    background: linear-gradient(135deg,
+    #5D4037 0%,
+    #8B4513 30%,
+    #A0522D 70%,
+    #D2691E 100%);
+    border: 3px solid #3E2723;
+    border-radius: 12px;
+    padding: 12px 24px;
+    color: #F5F5DC;
+    font-family: 'Times New Roman', serif;
+    font-size: 16px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    text-shadow:
+            1px 1px 2px #000,
+            -1px -1px 1px rgba(255, 215, 0, 0.2);
+}
+
+#send-action::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background:
+            linear-gradient(45deg,
+            transparent 30%,
+            rgba(255, 215, 0, 0.1) 50%,
+            transparent 70%),
+            radial-gradient(circle at 30% 30%,
+            rgba(139, 69, 19, 0.3) 2px,
+            transparent 3px),
+            radial-gradient(circle at 70% 70%,
+            rgba(160, 82, 45, 0.2) 1px,
+            transparent 2px);
+    background-size: 100% 100%, 20px 20px, 15px 15px;
+    border-radius: 9px;
+    pointer-events: none;
+}
+
+#send-action::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    border-radius: 8px;
+    pointer-events: none;
+}
+
+#send-action:hover {
+    background: linear-gradient(135deg,
+    #4E342E 0%,
+    #654321 30%,
+    #8B4513 70%,
+    #A0522D 100%);
+    transform: translateY(-2px);
+    color: #FFEBCD;
+}
+
+#send-action:active {
+    transform: translateY(1px);
+    background: linear-gradient(135deg,
+    #3E2723 0%,
+    #5D4037 30%,
+    #654321 70%,
+    #8B4513 100%);
+}
+
+#send-action:focus {
+    outline: none;
+}
+
+#send-action .corner-decoration {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: linear-gradient(135deg,
+    #D2691E 0%,
+    #8B4513 100%);
+    border: 1px solid #3E2723;
+}
+
+#send-action .corner-top-left {
+    top: -1px;
+    left: -1px;
+    border-radius: 0 0 4px 0;
+    transform: rotate(45deg);
+}
+
+#send-action .corner-top-right {
+    top: -1px;
+    right: -1px;
+    border-radius: 0 0 0 4px;
+    transform: rotate(-45deg);
+}
+
+#send-action .corner-bottom-left {
+    bottom: -1px;
+    left: -1px;
+    border-radius: 0 4px 0 0;
+    transform: rotate(-45deg);
+}
+
+#send-action .corner-bottom-right {
+    bottom: -1px;
+    right: -1px;
+    border-radius: 4px 0 0 0;
+    transform: rotate(45deg);
+}
+
+#send-action.pulse {
+    animation: medievalPulse 2s infinite;
+}
+
+#send-action:disabled {
+    background: linear-gradient(135deg,
+    #3E2723 0%,
+    #4E342E 100%);
+    color: #8B7D6B;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#send-action:disabled::before {
+    opacity: 0.3;
+}
+
+#send-action.success {
+    background: linear-gradient(135deg,
+    #5D4037 0%,
+    #8B7D6B 30%,
+    #A0522D 70%,
+    #D2691E 100%);
+}
+
+@keyframes medievalPulse {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(210, 105, 30, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(210, 105, 30, 0.6);
+    }
+}
+
+.loading-dots::after {
+    content: '';
+    animation: loadingDots 1.5s infinite;
+}
+
+@keyframes loadingDots {
+    0%, 20% {
+        content: '.';
+    }
+    40% {
+        content: '..';
+    }
+    60%, 100% {
+        content: '...';
+    }
+}
+
+#inventoryDialog {
+    width: 700px;
+    height: 500px;
+    resize: none;
+    border: 3px solid #8b6b4d;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2c1e15 0%, #1a120b 100%);
+    padding: 15px;
+    color: #e8d5b5;
+    font-family: 'Arial', sans-serif;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
+    box-sizing: border-box;
+}
+
+#inventoryDialog::backdrop
+{
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.inventory-grid
+{
+    display: grid;
+    grid-template-columns: 170px 160px 330px;
+    grid-template-rows: 250px 200px;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+}
+
+.equipment-slots {
+    grid-column: 1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap: 5px;
+    padding: 10px;
+}
+
+.equipment-slot {
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #8b6b4d;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    padding: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    word-break: break-word;
+    overflow: hidden;
+    min-height: 30px;
+    position: relative;
+}
+
+.equipment-slot::before {
+    content: attr(title);
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 8px;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.equipment-slot:hover {
+    border-color: #b8946c;
+    box-shadow: 0 0 10px rgba(184, 148, 108, 0.3);
+}
+
+.equipment-slot.filled {
+    background: linear-gradient(135deg, #5a4a3d 0%, #4c3e2f 100%);
+    border-color: #b8946c;
+}
+
+.items-grid
+{
+    grid-column: 3;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 1px;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+.inventory-item {
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #6d5238;
+    border-radius: 6px;
+    display: flex;
+    user-select: none;
+    height: 45px;
+    width: 45px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    padding: 5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    word-break: break-word;
+    overflow: hidden;
+    min-height: 0;
+
+}
+
+.inventory-item:hover {
+    border-color: #b8946c;
+    box-shadow: 0 0 10px rgba(184, 148, 108, 0.3);
+}
+
+.inventory-item.empty
+{
+    background: rgba(58, 42, 29, 0.2);
+    border: 2px dashed #6d5238;
+    cursor: default;
+}
+
+.inventory-item.empty:hover {
+    border-color: #6d5238;
+    box-shadow: none;
+}
+#CloseDialog{
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #6d5238;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #e8d5b5;
+    font-size: 12px;
+    font-weight: bold;
+}
+#inventory-portrait {
+    left: 90px;
+    bottom:20px;
+    top: 70px;
+    width: 140px;
+    height: 300px;
+    overflow: hidden;
+    position: relative;
+}
+
+#inventory-portrait img {
+    width: 300px;
+    height: 300px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+/*#inventory-portrait {*/
+/*    height: 300px;*/
+/*    width: 100px;*/
+/*    border-color: #ff5e13;*/
+/*    background-color: #ff5e13;*/
+/*    position: absolute;*/
+/*    left: 100px;*/
+/*    bottom:20px;*/
+/*    top: 110px;*/
+/*}*/
+/*.inventory-portrait-image {*/
+/*    width: 300px;*/
+/*    height: 300px;*/
+/*    overflow: hidden;*/
+/*    top: 110px;*/
+/*    position: absolute;*/
+/*    left: 20px;*/
+/*    bottom:20px;*/
+/*    !*object-fit: contain;*!*/
+/*}*/
+
+/*#FirstWeapon{position: relative;background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%); border: 2px solid #6d5238; border-radius: 6px; height: 45px; width: 45px; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 5px; cursor: pointer; transition: all 0.2s ease; word-break: break-word; overflow: hidden; min-height: 0;}*/
+/*#Armor{position: relative;background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%); border: 2px solid #6d5238; border-radius: 6px; height: 45px; width: 45px; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 5px; cursor: pointer; transition: all 0.2s ease; word-break: break-word; overflow: hidden; min-height: 0;}*/
+/*#SecondWeapon{position: relative;background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%); border: 2px solid #6d5238; border-radius: 6px; height: 45px; width: 45px; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 5px; cursor: pointer; transition: all 0.2s ease; word-break: break-word; overflow: hidden; min-height: 0;}*/
+/*#FirstRing{position: relative;background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%); border: 2px solid #6d5238; border-radius: 6px; height: 45px; width: 45px; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 5px; cursor: pointer; transition: all 0.2s ease; word-break: break-word; overflow: hidden; min-height: 0;}*/
+/*#SecondRing{position: relative;background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%); border: 2px solid #6d5238; border-radius: 6px; height: 45px; width: 45px; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 5px; cursor: pointer; transition: all 0.2s ease; word-break: break-word; overflow: hidden; min-height: 0;}*/
+/*#Helmet{position: relative;background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%); border: 2px solid #6d5238; border-radius: 6px; height: 45px; width: 45px; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 5px; cursor: pointer; transition: all 0.2s ease; word-break: break-word; overflow: hidden; min-height: 0;}*/
+/*#Boots{position: relative;background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%); border: 2px solid #6d5238; border-radius: 6px; height: 45px; width: 45px; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 5px; cursor: pointer; transition: all 0.2s ease; word-break: break-word; overflow: hidden; min-height: 0;}*/
+/*#Necklace{position: relative;background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%); border: 2px solid #6d5238; border-radius: 6px; height: 45px; width: 45px; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 5px; cursor: pointer; transition: all 0.2s ease; word-break: break-word; overflow: hidden; min-height: 0;}*/
+/*#Belt{position: relative;background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%); border: 2px solid #6d5238; border-radius: 6px; height: 45px; width: 45px; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 5px; cursor: pointer; transition: all 0.2s ease; word-break: break-word; overflow: hidden; min-height: 0;}*/
+/*#Gloves{position: relative;background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%); border: 2px solid #6d5238; border-radius: 6px; height: 45px; width: 45px; align-items: center; justify-content: center; text-align: center; font-size: 10px; padding: 5px; cursor: pointer; transition: all 0.2s ease; word-break: break-word; overflow: hidden; min-height: 0;}*/
+#FirstWeapon {
+    user-select: none;
+    position: absolute;
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #6d5238;
+    border-radius: 6px;
+    height: 55px;
+    width: 55px;
+    align-items: center;
+    justify-content: center;
+    top: 233px;
+    left: 35px;
+    text-align: center;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    word-break: break-word;
+    overflow: hidden;
+    min-height: 0;
+}
+
+#Armor {
+    user-select: none;
+    position: absolute;
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #6d5238;
+    border-radius: 6px;
+    height: 55px;
+    width: 55px;
+    align-items: center;
+    top: 160px;
+    left: 258px;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    word-break: break-word;
+    overflow: hidden;
+    min-height: 0;
+}
+#SecondWeapon {
+    position: absolute;
+    user-select: none;
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #6d5238;
+    border-radius: 6px;
+    height: 55px;
+    width: 55px;
+    top: 306px;
+    left: 35px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    word-break: break-word;
+    overflow: hidden;
+    min-height: 0;
+}
+
+#FirstRing {
+    user-select: none;
+    position: absolute;
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #6d5238;
+    border-radius: 6px;
+    height: 55px;
+    width: 55px;
+    align-items: center;
+    justify-content: center;
+    top: 87px;
+    left: 35px;
+    text-align: center;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    word-break: break-word;
+    overflow: hidden;
+    min-height: 0;
+}
+
+#SecondRing {
+    user-select: none;
+    position: absolute;
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #6d5238;
+    border-radius: 6px;
+    height: 55px;
+    width: 55px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    top: 160px;
+    left: 35px;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    word-break: break-word;
+    overflow: hidden;
+    min-height: 0;
+}
+
+#Helmet {
+    user-select: none;
+    position: absolute;
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #6d5238;
+    border-radius: 6px;
+    height: 55px;
+    width: 55px;
+    left: 143px;
+    top: 15px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    word-break: break-word;
+    overflow: hidden;
+    min-height: 0;
+}
+
+#Boots {
+    user-select: none;
+    position: absolute;
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #6d5238;
+    border-radius: 6px;
+    height:  55px;
+    width: 55px;
+    top: 400px;
+    left: 145px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    word-break: break-word;
+    overflow: hidden;
+    min-height: 0;
+}
+
+#Necklace {
+    user-select: none;
+    position: absolute;
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #6d5238;
+    border-radius: 6px;
+    height: 55px;
+    width: 55px;
+    left: 258px;
+    top: 87px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    word-break: break-word;
+    overflow: hidden;
+    min-height: 0;
+}
+
+#Belt {
+    user-select: none;
+    position: absolute;
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #6d5238;
+    border-radius: 6px;
+    height: 55px;
+    width: 55px;
+    top:233px;
+    left: 258px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    word-break: break-word;
+    overflow: hidden;
+    min-height: 0;
+}
+
+#Gloves {
+    user-select: none;
+    position: absolute;
+    background: linear-gradient(135deg, #3a2a1d 0%, #2c1e15 100%);
+    border: 2px solid #6d5238;
+    border-radius: 6px;
+    height: 55px;
+    width: 55px;
+    top: 306px;
+    left: 258px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    word-break: break-word;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.Necklace-img{
+    height: 100%;
+    width: 100%;
+    user-select: none;
+}
+.Belt-img{
+    height: 100%;
+    width: 100%;
+    user-select: none;
+}
+.Armor-img{
+    height: 100%;
+    width: 100%;
+    user-select: none;
+}
+.Weapon-img{
+    height: 100%;
+    width: 100%;
+    user-select: none;
+}
+.Ring-img{
+    height: 100%;
+    width: 100%;
+    user-select: none;
+}
+#Helmet-img{
+    height: 100%;
+    width: 100%;
+    user-select: none;
+}
+#Boots-img{
+    height: 100%;
+    width: 100%;
+    user-select: none;
+}
+#Gloves-img{
+    height: 100%;
+    width: 100%;
+    user-select: none;
+}
+.bronze {
+    width: 60px;
+    height: 60px;
+    padding: 0;
+    background: white;
+    color: #333;
+    border: none;
+    border-radius: 8px;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.bronze::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(
+            145deg,
+            #8b4513,
+            #cd7f32,
+            #e6b17e,
+            #cd7f32,
+            #8b4513
+    );
+    border-radius: 10px;
+    z-index: -1;
+    box-shadow: 0 4px 15px rgba(205, 127, 50, 0.4);
+}
+
+.bronze:hover
+{
+    transform: translateY(-1px);
+}
+
+.bronze:active {
+    transform: translateY(1px);
+}

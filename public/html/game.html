@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    <link rel="stylesheet" href="/css/game.css">
+</head>
+<body>
+<img id="locImg" src="" alt=""/>
+<button id="inventory" class="bronze" type="button">
+    <img src="/images/static/inventory.png" alt="Инвентарь">
+</button>
+<button id="chat-toggle" class="bronze hidden" type="button">
+    <span style="font-size: 24px;">💬</span>
+</button>
+<div id="dice-box" style="width: 600px; height: 400px;"></div>
+<div class="chat-container">
+    <div class="chat-collapse-btn"></div>
+    <div id="chat-messages" class="chat-messages"></div>
+    <form id="chat-form" class="chat-input-form">
+        <textarea id="action" placeholder="Опишите свое действие..." aria-label="Действие"></textarea>
+        <button type="submit" id="send-action">
+            <span class="corner-decoration corner-top-left"></span>
+            <span class="corner-decoration corner-top-right"></span>
+            <span class="corner-decoration corner-bottom-left"></span>
+            <span class="corner-decoration corner-bottom-right"></span>
+            Отправить
+        </button>
+    </form>
+</div>
+<div id="inventoryModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <div id="inventoryContent">
+
+        </div>
+    </div>
+</div>
+<dialog id="inventoryDialog">
+    <div id="CloseDialog">X</div>
+    <div id="Armor">
+        <img src="/images/static/ArmorInvImg.png" id="Armor-img" alt="err">
+    </div>
+    <div id="SecondWeapon">
+        <img src="/images/static/WeapInvImg.png" class="Weapon-img" alt="err">
+    </div>
+    <div id="FirstRing">
+        <img src="/images/static/RingInvImg.png" class="Ring-img" alt="err">
+    </div>
+    <div id="SecondRing">
+        <img src="/images/static/RingInvImg.png" class="Ring-img" alt="err">
+    </div>
+    <div id="Helmet">
+        <img src="/images/static/HelmetInvImg.png" id="Helmet-img" alt="err">
+    </div>
+    <div id="Boots">
+        <img src="/images/static/BootsInvImg.png" id="Boots-img" alt="err">
+    </div>
+    <div id="Necklace">
+        <img src="/images/static/GlovesInvImg.png" id="Necklace-img" alt="err">
+    </div>
+    <div id="Belt">
+        <img src="/images/static/GlovesInvImg.png" id="Belt-img" alt="err">
+    </div>
+    <div id="Gloves">
+        <img src="/images/static/GlovesInvImg.png" id="Gloves-img" alt="err">
+    </div>
+    <div id="FirstWeapon">
+        <img src="/images/static/WeapInvImg.png" class="Weapon-img" alt="err">
+    </div>
+
+    <div class="inventory-grid">
+        <div id="inventory-portrait"></div>
+        <!--        <div id="character-stats" class="character-stats"></div>-->
+        <div class="items-grid" id="inventoryGrid">
+
+        </div>
+    </div>
+</dialog>
+<script type="module">
+    import DiceBox from 'https://unpkg.com/@3d-dice/dice-box-threejs@0.0.6/dist/dice-box-threejs.es';
+
+    const Box = new DiceBox("#dice-box", {
+        light_intensity: 1,
+        gravity_multiplier: 600,
+        baseScale: 100,
+        strength: 2,
+        assetPath: "/assets/",
+        theme: "theme-blue-green-metal",
+        onRollComplete: (results) => {
+            console.log('Dice roll complete:', results);
+        }
+    });
+
+    Box.initialize().then(() => {
+        window.diceBox = Box;
+        console.log('DiceBox initialized in HTML');
+    }).catch(e => console.error('DiceBox init failed:', e));
+</script>
+<script src="/script/game.js"></script>
+<script src="/main.js"></script>
+</body>
+</html>
+
+
